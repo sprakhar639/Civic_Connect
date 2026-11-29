@@ -1,30 +1,44 @@
-export const errorMiddleware = (err, req, res, next) => {
-    let statusCode = err.statusCode || 500;
-    let message = err.message || "Internal server error";
+export function notFound(req, res, next) {
+  res
+    .status(404)
+    .json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
+}
 
-    // Handle MongoDB duplicate key errors
-    if (err.code === 11000) {
-        statusCode = 409;
+export function errorMiddleware(err, req, res, next) {
+  if (res.headersSent) return next(err);
 
-        const duplicatedField = Object.keys(err.keyPattern || {})[0];
+  let status = err.statusCode || 500;
+  let message = err.message || "Internal server error.";
 
-        if (duplicatedField === "email") {
-            message = "Email already registered";
-        } else if (duplicatedField === "username") {
-            message = "Username already taken";
-        } else {
-            message = "A record with this value already exists";
-        }
-    }
+  if (err.name === "ValidationError") {
+    status = 400;
+    message = Object.values(err.errors)
+      .map((item) => item.message)
+      .join(", ");
+  } else if (err.code === 11000) {
+    status = 409;
+    const field = Object.keys(err.keyPattern || {})[0] || "value";
+    message = `${field} already exists.`;
+  } else if (err.name === "CastError") {
+    status = 400;
+    message = "Invalid identifier.";
+  } else if (err.name === "MulterError") {
+    status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Video exceeds the upload size limit."
+        : "Invalid file upload.";
+  }
 
-    // Hide internal error details from clients
-    if (statusCode >= 500) {
-        console.error(err);
-        message = "Internal server error";
-    }
+  if (status >= 500) {
+    console.error(err);
+    message =
+      process.env.NODE_ENV === "production"
+        ? "Internal server error."
+        : message;
+  }
 
-    return res.status(statusCode).json({
-        success: false,
-        message
-    });
-};
+  return res
+    .status(status)
+    .json({ message, ...(err.details ? { errors: err.details } : {}) });
+}
