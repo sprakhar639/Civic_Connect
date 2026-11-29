@@ -1,69 +1,45 @@
-import jwt from "jsonwebtoken";
+import { verifyAccessToken } from "../utils/jwt.js";
+import User from "../features/auth/user.model.js";
+import { HttpError } from "../utils/httpError.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
-export const protect = (req, res, next) => {
-    try {
-        const authHeader = req.headers.authorization;
+export const authenticate = asyncHandler(async (req, res, next) => {
+  const header = req.get("authorization") || "";
+  if (!/^Bearer\s+/i.test(header))
+    throw new HttpError(401, "Authentication required.");
 
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            return res.status(401).json({
-                success: false,
-                message: "Authentication required. Please provide a token."
-            });
-        }
+  let payload;
+  try {
+    payload = verifyAccessToken(header.slice(7).trim());
+  } catch {
+    throw new HttpError(401, "Invalid or expired authentication token.");
+  }
 
-        const token = authHeader.split(" ")[1];
+  const user = await User.findById(payload.sub).select(
+    "_id name email role active",
+  );
+  if (!user || !user.active)
+    throw new HttpError(401, "This account is unavailable.");
 
-        if (!token) {
-            return res.status(401).json({
-                success: false,
-                message: "Authentication token is missing"
-            });
-        }
+  req.user = {
+    id: user._id.toString(),
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
+  next();
+});
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-        req.user = {
-            id: decoded.userId,
-            role: decoded.role
-        };
-
-        next();
-    } catch (error) {
-        if (error.name === "TokenExpiredError") {
-            return res.status(401).json({
-                success: false,
-                message: "Authentication token has expired. Please log in again."
-            });
-        }
-
-        if (error.name === "JsonWebTokenError") {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid authentication token"
-            });
-        }
-
-        next(error);
-    }
-};
-
-// Restrict a route to specific roles
-export const authorizeRoles = (...roles) => {
-    return (req, res, next) => {
-        if (!req.user) {
-            return res.status(401).json({
-                success: false,
-                message: "Authentication required"
-            });
-        }
-
-        if (!roles.includes(req.user.role)) {
-            return res.status(403).json({
-                success: false,
-                message: "You do not have permission to access this resource"
-            });
-        }
-
-        next();
-    };
-};
+export const authorize =
+  (...roles) =>
+  (req, res, next) => {
+    if (!req.user) return next(new HttpError(401, "Authentication required."));
+    if (!roles.includes(req.user.role))
+      return next(
+        new HttpError(
+          403,
+          "You do not have permission to perform this action.",
+        ),
+      );
+    next();
+  };
