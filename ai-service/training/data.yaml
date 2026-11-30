@@ -1,0 +1,9 @@
+# Replace these paths with your annotated dataset directories.
+path: ./dataset
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: pothole
+  1: garbage
