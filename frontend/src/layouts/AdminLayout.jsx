@@ -19,7 +19,6 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 import Logo from "../shared/components/Logo";
-import SampleDataBanner from "../shared/components/SampleDataBanner";
 
 const LINKS = [
   { to: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -135,7 +134,6 @@ export default function AdminLayout() {
       )}
 
       <div className="flex min-w-0 flex-col">
-        <SampleDataBanner />
         <header className="sticky top-0 z-[400] flex h-14 items-center gap-3 border-b border-line bg-white/90 px-4 backdrop-blur sm:px-6">
           <button
             type="button"

@@ -19,7 +19,11 @@ import { getCameras } from "../../cameras/services/camera.service";
 import JobTracker from "../components/JobTracker";
 import ProcessingStatus from "../components/ProcessingStatus";
 import VideoDropzone from "../components/VideoDropzone";
-import { uploadVideo, validateVideo } from "../services/video.service";
+import {
+  getVideoJobs,
+  uploadVideo,
+  validateVideo,
+} from "../services/video.service";
 
 export default function VideoUpload() {
   const toast = useToast();
@@ -40,9 +44,28 @@ export default function VideoUpload() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState("");
   const [activeJobId, setActiveJobId] = useState(null);
-  const [jobs, setJobs] = useState([]); // uploads made during this visit
+  const [jobs, setJobs] = useState([]);
+  const [jobsLoading, setJobsLoading] = useState(true);
+  const [jobsError, setJobsError] = useState("");
   const abortRef = useRef(null);
   const previewUrlRef = useRef("");
+
+  useEffect(() => {
+    let active = true;
+    getVideoJobs()
+      .then((items) => {
+        if (active) setJobs(items);
+      })
+      .catch((error) => {
+        if (active) setJobsError(error.message);
+      })
+      .finally(() => {
+        if (active) setJobsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function setPreview(nextFile) {
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
@@ -315,33 +338,47 @@ export default function VideoUpload() {
             </div>
           </Card>
 
-          {jobs.length > 0 && (
+          {(jobsLoading || jobsError || jobs.length > 0) && (
             <Card>
-              <CardHeader title="Uploads this session" />
-              <ul className="divide-y divide-line">
-                {jobs.map((job) => (
-                  <li key={job.id}>
-                    <button
-                      type="button"
-                      onClick={() => setActiveJobId(job.id)}
-                      className={`flex w-full items-center gap-3 px-5 py-3 text-left transition hover:bg-slate-50 ${
-                        job.id === activeJobId ? "bg-brand-soft/50" : ""
-                      }`}
-                    >
-                      <Film className="size-4 shrink-0 text-slate-400" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-ink">
-                          {job.fileName}
+              <CardHeader title="Video processing history" />
+              {jobsLoading ? (
+                <p className="px-5 py-4 text-sm text-mute">
+                  Loading video history…
+                </p>
+              ) : jobsError ? (
+                <p role="alert" className="px-5 py-4 text-sm text-red-700">
+                  {jobsError}
+                </p>
+              ) : jobs.length === 0 ? (
+                <p className="px-5 py-4 text-sm text-mute">
+                  No videos have been processed yet.
+                </p>
+              ) : (
+                <ul className="divide-y divide-line">
+                  {jobs.map((job) => (
+                    <li key={job.id}>
+                      <button
+                        type="button"
+                        onClick={() => setActiveJobId(job.id)}
+                        className={`flex w-full items-center gap-3 px-5 py-3 text-left transition hover:bg-slate-50 ${
+                          job.id === activeJobId ? "bg-brand-soft/50" : ""
+                        }`}
+                      >
+                        <Film className="size-4 shrink-0 text-slate-400" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium text-ink">
+                            {job.fileName}
+                          </span>
+                          <span className="text-xs text-mute">
+                            {job.camera.id} · {formatRelative(job.createdAt)}
+                          </span>
                         </span>
-                        <span className="text-xs text-mute">
-                          {job.camera.id} · {formatRelative(job.createdAt)}
-                        </span>
-                      </span>
-                      <VideoStatusBadge status={job.status} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                        <VideoStatusBadge status={job.status} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </Card>
           )}
         </div>

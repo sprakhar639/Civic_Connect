@@ -9,9 +9,7 @@ import {
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
-import { USE_MOCKS } from "../../../config/env";
 import { useAuth } from "../../../context/AuthContext";
-import { DEMO_CREDENTIALS } from "../../../services/mock/seed";
 import Button from "../../../shared/components/Button";
 import { Input } from "../../../shared/components/FormField";
 import Logo from "../../../shared/components/Logo";
@@ -202,25 +200,6 @@ export default function Login() {
             Accounts are created by your CivicConnect administrator. There is no
             public registration.
           </p>
-
-          {USE_MOCKS && (
-            <div className="mt-8 rounded-lg border border-dashed border-amber-300 bg-amber-50/60 p-3 text-xs text-amber-900">
-              <p className="font-semibold">Demo mode credentials</p>
-              <p className="mt-1 font-mono">
-                {DEMO_CREDENTIALS.email} / {DEMO_CREDENTIALS.password}
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setForm(DEMO_CREDENTIALS);
-                  setErrors({});
-                }}
-                className="mt-2 font-semibold text-amber-800 underline underline-offset-2"
-              >
-                Fill in demo credentials
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </div>

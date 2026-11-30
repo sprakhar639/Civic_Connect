@@ -4,7 +4,6 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { buttonClass } from "../shared/components/buttonClass";
 import Logo from "../shared/components/Logo";
-import SampleDataBanner from "../shared/components/SampleDataBanner";
 import PublicFooter from "./PublicFooter";
 
 const LINKS = [
@@ -30,7 +29,6 @@ export default function PublicLayout() {
       className={`flex flex-col bg-white ${isMap ? "h-dvh" : "min-h-screen"}`}
     >
       <header className="sticky top-0 z-[500] shrink-0 border-b border-line bg-white">
-        <SampleDataBanner />
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link
             to="/"

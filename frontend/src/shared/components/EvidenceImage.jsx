@@ -4,8 +4,6 @@ import { useState } from "react";
 import { ISSUE_TYPES } from "../../config/domain";
 import IssueTypeIcon from "./IssueTypeIcon";
 
-// Shows the evidence frame from the AI service. Sample incidents have no real
-// frame, so they get a clearly labelled placeholder instead of a stock photo.
 export default function EvidenceImage({
   incident,
   className = "",
@@ -53,11 +51,7 @@ export default function EvidenceImage({
       {showLabel && (
         <>
           <span className="relative text-[11px] font-medium tracking-wide uppercase">
-            {incident.imageUrl
-              ? "Image unavailable"
-              : incident.isSample
-                ? "Demo record · evidence unavailable"
-                : "Evidence not available"}
+            {incident.imageUrl ? "Image unavailable" : "Evidence not available"}
           </span>
           <span className="absolute top-2 left-2 rounded border border-slate-200 bg-white/90 px-1.5 py-0.5 font-mono text-[10px] text-slate-600">
             {incident.camera.id}

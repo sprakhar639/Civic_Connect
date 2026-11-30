@@ -122,7 +122,7 @@ export default function CameraFormModal({ camera, onSave, onClose }) {
             value={form.id}
             onChange={set("id")}
             error={errors.id}
-            hint="e.g. CAM-BLR-013"
+            hint="e.g. CAM-001"
           />
         )}
         <Input

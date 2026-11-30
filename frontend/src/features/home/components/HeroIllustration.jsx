@@ -51,7 +51,7 @@ export default function HeroIllustration() {
 
         <div className="absolute top-3 left-3 flex items-center gap-2 rounded-md bg-black/50 px-2 py-1 font-mono text-[10px] text-white/80">
           <span className="size-1.5 rounded-full bg-amber-400" />
-          RECORDED · CAM-BLR-004
+          RECORDED VIDEO · CAM-001
         </div>
         <div className="absolute right-3 bottom-3 rounded-md bg-black/50 px-2 py-1 font-mono text-[10px] text-white/70">
           frame 01:42

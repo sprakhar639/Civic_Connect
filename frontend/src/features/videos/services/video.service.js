@@ -1,6 +1,4 @@
-import { USE_MOCKS } from "../../../config/env";
 import api from "../../../services/api";
-import * as mock from "../../../services/mock/mockServer";
 import { formatBytes } from "../../../shared/utils/format";
 
 export const ACCEPTED_VIDEO_TYPES = {
@@ -24,29 +22,13 @@ export function validateVideo(file) {
   return null;
 }
 
-// Video job shape:
-// { id, fileName, fileSize, camera: { id, name }, status: QUEUED|PROCESSING|COMPLETED|FAILED,
-//   progress: 0..100, createdAt, completedAt?, error?,
-//   summary?: { potholes, garbage, framesAnalyzed, durationSeconds },
-//   detections?: [{ id, type, confidence, frameTime }] }
-
-// POST /api/videos/upload (multipart: video, cameraId) -> { video }
 export async function uploadVideo(
-  { file, cameraId, durationSeconds },
+  { file, cameraId },
   { onUploadProgress, signal } = {},
 ) {
-  if (USE_MOCKS) {
-    const { video } = await mock.videos.upload(
-      { file, cameraId, durationSeconds },
-      { onUploadProgress, signal },
-    );
-    return video;
-  }
-
   const form = new FormData();
   form.append("video", file);
   form.append("cameraId", cameraId);
-
   const { data } = await api.post("/api/videos/upload", form, {
     onUploadProgress,
     signal,
@@ -55,10 +37,14 @@ export async function uploadVideo(
   return data.video;
 }
 
-// GET /api/videos/:id/status -> { video }
 export async function getVideoStatus(id) {
-  const { video } = USE_MOCKS
-    ? await mock.videos.status(id)
-    : (await api.get(`/api/videos/${id}/status`)).data;
-  return video;
+  const { data } = await api.get(
+    `/api/videos/${encodeURIComponent(id)}/status`,
+  );
+  return data.video;
+}
+
+export async function getVideoJobs() {
+  const { data } = await api.get("/api/videos");
+  return data.videos ?? [];
 }

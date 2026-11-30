@@ -97,13 +97,11 @@ export function dailyTrend(incidents, days = 14) {
 export function collectActivity(incidents, limit = 7) {
   return incidents
     .flatMap((incident) =>
-      incident.history
-        .slice(1)
-        .map((entry) => ({
-          ...entry,
-          incidentId: incident.id,
-          area: incident.location.area,
-        })),
+      incident.history.slice(1).map((entry) => ({
+        ...entry,
+        incidentId: incident.id,
+        area: incident.location.area,
+      })),
     )
     .sort((a, b) => b.at.localeCompare(a.at))
     .slice(0, limit);
