@@ -19,7 +19,7 @@ Generate secrets with:
 
 Set in `frontend/.env.local`:
 `VITE_API_URL=http://localhost:5000`
-`VITE_USE_MOCKS=false`
+The frontend uses the backend API directly; no mock-mode flag is required.
 
 The frontend expects the exact response envelopes documented in its API contract.
 

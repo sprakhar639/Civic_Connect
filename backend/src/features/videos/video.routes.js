@@ -5,7 +5,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import { authenticate, authorize } from "../../middleware/auth.middleware.js";
-import { uploadVideo, videoStatus } from "./video.controller.js";
+import { uploadVideo, videoStatus, listVideos } from "./video.controller.js";
 import { HttpError } from "../../utils/httpError.js";
 
 const router = Router();
@@ -46,6 +46,7 @@ const videoUploadLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: "Upload limit reached. Try again later." },
 });
+router.get("/", listVideos);
 router.post("/upload", videoUploadLimiter, upload.single("video"), uploadVideo);
 router.get("/:id/status", videoStatus);
 export default router;

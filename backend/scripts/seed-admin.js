@@ -15,8 +15,8 @@ if (
     "Set MONGODB_URI, SEED_ADMIN_NAME, SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in .env before seeding.",
   );
 }
-if (SEED_ADMIN_PASSWORD.length < 14)
-  throw new Error("SEED_ADMIN_PASSWORD must be at least 14 characters.");
+if (SEED_ADMIN_PASSWORD.length < 8)
+  throw new Error("SEED_ADMIN_PASSWORD must be at least 8 characters.");
 
 try {
   await mongoose.connect(MONGODB_URI);

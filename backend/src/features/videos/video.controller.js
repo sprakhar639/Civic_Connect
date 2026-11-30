@@ -3,7 +3,7 @@ import { open } from "node:fs/promises";
 import fs from "node:fs";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { HttpError } from "../../utils/httpError.js";
-import { createVideoJob, getVideoJob } from "./video.service.js";
+import { createVideoJob, getVideoJob, listVideoJobs } from "./video.service.js";
 
 export const uploadVideo = asyncHandler(async (req, res) => {
   if (!req.file) throw new HttpError(400, "Select a video file.");
@@ -44,4 +44,9 @@ export const uploadVideo = asyncHandler(async (req, res) => {
 export const videoStatus = asyncHandler(async (req, res) => {
   const video = await getVideoJob(req.params.id, req.user);
   res.json({ video });
+});
+
+export const listVideos = asyncHandler(async (req, res) => {
+  const videos = await listVideoJobs();
+  res.json({ videos });
 });

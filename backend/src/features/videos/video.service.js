@@ -43,6 +43,11 @@ export function serializeJob(job) {
   };
 }
 
+export async function listVideoJobs() {
+  const jobs = await VideoJob.find({}).sort({ createdAt: -1 }).limit(100);
+  return jobs.map(serializeJob);
+}
+
 export async function getVideoJob(jobId, user) {
   const job = await VideoJob.findOne({ jobId });
   if (!job) throw new HttpError(404, "Video job not found.");
