@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans:
+    "Inter", "Noto Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+
+  --color-navy: #17365d;
+  --color-navy-2: #21466f;
+  --color-navy-3: #315a82;
+  --color-brand: #245b8f;
+  --color-brand-2: #173f68;
+  --color-brand-soft: #eaf1f7;
+  --color-ink: #263238;
+  --color-mute: #64748b;
+  --color-line: #d9dee5;
+  --color-canvas: #f4f6f8;
+
+  --color-pothole: #b7791f;
+  --color-garbage: #287d72;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgb(36 91 143 / 35%);
+  outline-offset: 2px;
+}
+
+/* Leaflet stays beneath sticky headers, dialogs and drawers. */
+.leaflet-container {
+  z-index: 0;
+  font-family: var(--font-sans);
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 10px;
+  box-shadow: 0 10px 30px -10px rgb(15 23 42 / 0.25);
+}
+.leaflet-popup-content {
+  margin: 12px 14px;
+}
+.civic-marker {
+  background: none;
+  border: none;
+}
