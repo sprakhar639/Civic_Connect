@@ -13,7 +13,7 @@ import {
 } from "../../shared/validators/schemas.js";
 
 const router = Router();
-router.use(authenticate);
+router.use(authenticate, authorize("ADMIN"));
 router.get("/", listCameras);
 router.post(
   "/",

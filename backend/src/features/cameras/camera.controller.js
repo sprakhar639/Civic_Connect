@@ -16,7 +16,9 @@ function serializeCamera(doc) {
 }
 
 export const listCameras = asyncHandler(async (req, res) => {
-  const docs = await Camera.find({ active: true }).sort({ createdAt: -1 });
+  const docs = await Camera.find({ active: true }).sort({
+    createdAt: -1,
+  });
 
   res.json({
     cameras: docs.map(serializeCamera),
@@ -24,7 +26,7 @@ export const listCameras = asyncHandler(async (req, res) => {
 });
 
 export const createCamera = asyncHandler(async (req, res) => {
-  const { id, name, location, source } = req.body;
+  const { id, name, location, source, status } = req.body;
 
   const cameraId = (
     id || `CAM-${Date.now().toString(36).toUpperCase()}`
@@ -35,6 +37,7 @@ export const createCamera = asyncHandler(async (req, res) => {
     name,
     location,
     source,
+    status,
   });
 
   res.status(201).json({
