@@ -37,7 +37,8 @@ const upload = multer({
   },
 });
 
-router.use(authenticate, authorize("ADMIN", "OPERATOR"));
+// Demo video ingestion is an administrative-only capability.
+router.use(authenticate, authorize("ADMIN"));
 const videoUploadLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 10,

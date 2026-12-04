@@ -49,6 +49,12 @@ export async function listVideoJobs() {
 }
 
 export async function getVideoJob(jobId, user) {
+  // Video jobs are an internal/admin demonstration workflow, not public resources.
+  // Keep the check in the service as well as the route so future callers cannot
+  // accidentally bypass the authorization boundary.
+  if (!user || user.role !== "ADMIN") {
+    throw new HttpError(403, "You do not have permission to access video jobs.");
+  }
   const job = await VideoJob.findOne({ jobId });
   if (!job) throw new HttpError(404, "Video job not found.");
   return serializeJob(job);
