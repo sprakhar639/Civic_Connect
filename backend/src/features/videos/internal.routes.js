@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authenticateInternal } from "../../middleware/internalAuth.middleware.js";
 import {
   nextJob,
+  claimSpecificJob,
   downloadJobFile,
   progressJob,
   resultJob,
@@ -25,6 +26,7 @@ router.post(
   validate(internalResultSchema),
   resultJob,
 );
+router.post("/video-jobs/:id/claim", claimSpecificJob);
 router.post(
   "/video-jobs/:id/fail",
   validate(z.object({ error: z.string().max(1000) })),

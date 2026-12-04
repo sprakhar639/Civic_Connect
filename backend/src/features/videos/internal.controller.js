@@ -3,6 +3,7 @@ import { asyncHandler } from "../../utils/asyncHandler.js";
 import { HttpError } from "../../utils/httpError.js";
 import {
   claimNextVideoJob,
+  claimVideoJob,
   getJobFile,
   updateJobProgress,
   completeJob,
@@ -33,6 +34,25 @@ export const downloadJobFile = asyncHandler(async (req, res) => {
 export const progressJob = asyncHandler(async (req, res) => {
   await updateJobProgress(req.params.id, Number(req.body.progress));
   res.json({ success: true });
+});
+
+export const claimSpecificJob = asyncHandler(async (req, res) => {
+  const job = await claimVideoJob(req.params.id);
+
+  if (!job) {
+    return res.status(409).json({
+      message: "Job is unavailable or has already been claimed.",
+    });
+  }
+
+  res.json({
+    job: {
+      id: job.jobId,
+      fileName: job.fileName,
+      camera: job.camera,
+      fileSize: job.fileSize,
+    },
+  });
 });
 
 export const resultJob = asyncHandler(async (req, res) => {

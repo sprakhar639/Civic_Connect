@@ -53,7 +53,10 @@ export async function getVideoJob(jobId, user) {
   // Keep the check in the service as well as the route so future callers cannot
   // accidentally bypass the authorization boundary.
   if (!user || user.role !== "ADMIN") {
-    throw new HttpError(403, "You do not have permission to access video jobs.");
+    throw new HttpError(
+      403,
+      "You do not have permission to access video jobs.",
+    );
   }
   const job = await VideoJob.findOne({ jobId });
   if (!job) throw new HttpError(404, "Video job not found.");
@@ -75,6 +78,35 @@ export async function claimNextVideoJob() {
     },
     { new: true, sort: { createdAt: 1 } },
   ).select("+filePath");
+  return job;
+}
+
+export async function claimVideoJob(jobId) {
+  const staleBefore = new Date(Date.now() - 15 * 60 * 1000);
+
+  const job = await VideoJob.findOneAndUpdate(
+    {
+      jobId,
+      $or: [
+        { status: "QUEUED" },
+        {
+          status: "PROCESSING",
+          lockedAt: { $lt: staleBefore },
+        },
+      ],
+    },
+    {
+      $set: {
+        status: "PROCESSING",
+        lockedAt: new Date(),
+        progress: 1,
+        error: null,
+      },
+      $inc: { attempts: 1 },
+    },
+    { new: true },
+  ).select("+filePath");
+
   return job;
 }
 
