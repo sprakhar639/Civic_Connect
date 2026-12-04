@@ -16,10 +16,14 @@ export const authenticate = asyncHandler(async (req, res, next) => {
   }
 
   const user = await User.findById(payload.sub).select(
-    "_id name email role active",
+    "_id name email role active tokenVersion",
   );
   if (!user || !user.active)
     throw new HttpError(401, "This account is unavailable.");
+  // Incrementing tokenVersion revokes every previously issued access token.
+  if ((payload.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
+    throw new HttpError(401, "This session has been revoked. Please sign in again.");
+  }
 
   req.user = {
     id: user._id.toString(),

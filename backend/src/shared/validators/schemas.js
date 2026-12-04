@@ -29,6 +29,8 @@ export const cameraCreateSchema = z
     location,
 
     source: z.enum(["SIMULATED", "CCTV"]).default("SIMULATED"),
+
+    status: z.enum(["ONLINE", "OFFLINE"]).default("OFFLINE"),
   })
   .strict();
 

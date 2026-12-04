@@ -6,7 +6,7 @@ export function signAccessToken(user) {
   }
 
   return jwt.sign(
-    { role: user.role, name: user.name },
+    { role: user.role, name: user.name, tokenVersion: user.tokenVersion || 0 },
     process.env.JWT_SECRET,
     {
       subject: user._id.toString(),
