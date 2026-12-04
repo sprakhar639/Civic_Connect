@@ -32,6 +32,30 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r ai-service/requirements.txt
 
+      - name: Verify backend configuration
+        env:
+          BACKEND_INTERNAL_URL: ${{ secrets.BACKEND_INTERNAL_URL }}
+          INTERNAL_API_KEY: ${{ secrets.INTERNAL_API_KEY }}
+        run: |
+          if [ -z "$BACKEND_INTERNAL_URL" ]; then
+            echo "ERROR: BACKEND_INTERNAL_URL secret is missing"
+            exit 1
+          fi
+
+          if [ -z "$INTERNAL_API_KEY" ]; then
+            echo "ERROR: INTERNAL_API_KEY secret is missing"
+            exit 1
+          fi
+
+          echo "Configured backend URL: $BACKEND_INTERNAL_URL"
+
+          if [[ "$BACKEND_INTERNAL_URL" == *"localhost"* ]]; then
+            echo "ERROR: Backend URL points to localhost"
+            exit 1
+          fi
+
+          echo "Backend configuration looks valid."
+
       - name: Process video
         working-directory: ai-service
         env:
