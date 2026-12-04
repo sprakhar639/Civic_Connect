@@ -1,0 +1,21 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Training data and outputs
+datasets/
+**/datasets/
+runs/
+**/runs/
+
+# Model checkpoints
+training/checkpoints/
+*.pt
+*.zip
+
+# Environment variables
+.env
+.env.*
+!.env.example
