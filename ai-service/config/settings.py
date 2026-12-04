@@ -45,12 +45,11 @@ if not INTERNAL_API_KEY:
 # --------------------------------------------------
 
 MODEL_PATH = Path(
-    os.getenv("MODEL_PATH", "weights/best.pt")
+    os.getenv("MODEL_PATH", "models/best.pt")
 )
 
 if not MODEL_PATH.is_absolute():
     MODEL_PATH = ROOT / MODEL_PATH
-
 
 # --------------------------------------------------
 # YOLO detection configuration
