@@ -32,7 +32,7 @@ router.get(
 router.patch(
   "/:id/status",
   authenticate,
-  authorize("ADMIN", "OPERATOR"),
+  authorize("ADMIN"),
   validate(statusSchema),
   updateIncidentStatus,
 );

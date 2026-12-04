@@ -1,4 +1,4 @@
-// Which review actions an operator can take from each status, and how each is confirmed.
+// Which review actions an administrator can take from each status, and how each is confirmed.
 
 export const STATUS_ACTIONS = {
   VERIFY: {
@@ -42,4 +42,4 @@ export function actionsFor(status) {
   return BY_STATUS[status] ?? [];
 }
 
-export const REVIEWER_ROLES = ["ADMIN", "OPERATOR"];
+export const REVIEWER_ROLES = ["ADMIN"];
