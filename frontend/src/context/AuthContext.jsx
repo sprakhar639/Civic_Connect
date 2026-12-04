@@ -66,8 +66,12 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
+    // Clear local credentials immediately; server revocation is best-effort.
+    const hasToken = Boolean(tokenStorage.getToken());
+    const revokeRequest = hasToken ? authService.logout().catch(() => {}) : null;
     tokenStorage.clear();
     setSession({ user: null, expired: false });
+    return revokeRequest;
   }, []);
 
   return (

@@ -6,7 +6,7 @@ export default function ProtectedRoute() {
   const { user } = useAuth();
   const location = useLocation();
 
-  if (!user) {
+  if (!user || user.role !== "ADMIN") {
     return (
       <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
     );
