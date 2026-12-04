@@ -7,9 +7,14 @@ load_dotenv(ROOT / ".env")
 
 BACKEND_INTERNAL_URL = os.getenv("BACKEND_INTERNAL_URL", "http://localhost:5000/api/internal").rstrip("/")
 INTERNAL_API_KEY = os.getenv("INTERNAL_API_KEY", "")
-MODEL_PATH = Path(os.getenv("MODEL_PATH", "weights/best.pt"))
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+MODEL_PATH = Path(os.getenv("MODEL_PATH", "models/best.pt"))
+
 if not MODEL_PATH.is_absolute():
-    MODEL_PATH = ROOT / MODEL_PATH
+    MODEL_PATH = BASE_DIR / MODEL_PATH
+
+MODEL_PATH = MODEL_PATH.resolve()
 
 CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.45"))
 IOU_THRESHOLD = float(os.getenv("IOU_THRESHOLD", "0.5"))
